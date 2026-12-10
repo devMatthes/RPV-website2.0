@@ -26,7 +26,7 @@ export async function consumeGoogle(db: D1Database, daily: number, monthly: numb
   }
 }
 export async function existing(db: D1Database, keyHash: string) {
-  return db.prepare('SELECT reference,fingerprint FROM cases WHERE idempotency_key_hash = ?').bind(keyHash).first<{ reference: string; fingerprint: string }>();
+  return db.prepare('SELECT id,reference,fingerprint FROM cases WHERE idempotency_key_hash = ?').bind(keyHash).first<{ id: string; reference: string; fingerprint: string }>();
 }
 export async function insertContact(db:D1Database,data:ContactSubmission,keyHash:string,fingerprint:string,now:number) {
   const id=crypto.randomUUID(),year=new Date(now).getUTCFullYear(),counter=`contact:${year}`;
@@ -39,12 +39,12 @@ export async function insertContact(db:D1Database,data:ContactSubmission,keyHash
       db.prepare("INSERT INTO case_events(case_id,at,actor,kind,message) VALUES (?,?,'System','created','Wiadomość zapisana.')").bind(id,now),
     ]);
     const row=await existing(db,keyHash);if(!row)throw new Error('Receipt missing');
-    return {reference:row.reference,created:true};
+    return {id:row.id,reference:row.reference,created:true};
   } catch(error) {
     const retry=await existing(db,keyHash);
     if(retry) {
       if(retry.fingerprint!==fingerprint)throw new HttpError(409,'Dane zmieniły się od poprzedniej wysyłki. Rozpocznij nową wysyłkę.');
-      return {reference:retry.reference,created:false};
+      return {id:retry.id,reference:retry.reference,created:false};
     }
     throw error;
   }
@@ -66,12 +66,12 @@ export async function insertService(db: D1Database, data: ServiceSubmission, key
       db.prepare("INSERT INTO case_events(case_id,at,actor,kind,message) VALUES (?,?,'System','created','Zgłoszenie zapisane.')").bind(id, now),
     ]);
     const row = await existing(db, keyHash); if (!row) throw new Error('Receipt missing');
-    return { reference: row.reference, created: true };
+    return { id: row.id, reference: row.reference, created: true };
   } catch (error) {
     const retry = await existing(db, keyHash);
     if (retry) {
       if (retry.fingerprint !== fingerprint) throw new HttpError(409, 'Dane zmieniły się od poprzedniej wysyłki. Rozpocznij nową wysyłkę.');
-      return { reference: retry.reference, created: false };
+      return { id: retry.id, reference: retry.reference, created: false };
     }
     throw error;
   }

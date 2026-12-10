@@ -16,6 +16,7 @@ import { cmsProjects } from './cms-projects.ts';
 import { cmsTexts } from './cms-texts.ts';
 import { adminPublications, publishingAPI } from './publications.ts';
 import { adminRecovery } from './recovery.ts';
+import { sendAdminAlert } from './alerts.ts';
 
 const routes = new Map([
   ['/api/health', 'GET, HEAD'], ['/api/config', 'GET'], ['/api/service', 'POST'],
@@ -26,7 +27,7 @@ const routes = new Map([
 ]);
 export function createHandler(fetcher?: typeof fetch, accessKeys?: JWTVerifyGetKey, publishingKeys?: JWTVerifyGetKey) {
   return {
-    async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+    async fetch(request: Request, env: WorkerEnv, ctx?: Pick<ExecutionContext, 'waitUntil'>): Promise<Response> {
       const path = new URL(request.url).pathname;
       const attachment = /^\/api\/admin\/cases\/([a-f0-9-]{36})\/files\/([a-f0-9-]{36})$/.exec(path);
       const caseRoute = /^\/api\/admin\/cases\/([a-f0-9-]{36})$/.exec(path);
@@ -92,8 +93,14 @@ export function createHandler(fetcher?: typeof fetch, accessKeys?: JWTVerifyGetK
         if (path === '/api/service' || path==='/api/contact') {
           const key = request.headers.get('idempotency-key');
           if (!uuid(key)) throw new HttpError(400, 'Brak poprawnego identyfikatora wysyłki.');
-          await verifyTurnstile(request, env, path==='/api/contact'?'contact':'service', fetcher ?? fetch);
-          const receipt = path==='/api/contact'?await submitContact(request,env,key,owner,now):await submitService(request, env, key, owner, now);
+          const kind = path === '/api/contact' ? 'contact' : 'service';
+          await verifyTurnstile(request, env, kind, fetcher ?? fetch);
+          const receipt = kind === 'contact' ? await submitContact(request, env, key, owner, now) : await submitService(request, env, key, owner, now);
+          if (receipt.created) {
+            const alert = sendAdminAlert(env, kind, receipt.reference, now, fetcher ?? fetch, receipt.id);
+            if (ctx) ctx.waitUntil(alert);
+            else await alert;
+          }
           return json({ reference: receipt.reference }, receipt.created ? 201 : 200, cors);
         }
         const details = path === '/api/address/details';
