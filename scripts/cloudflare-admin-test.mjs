@@ -34,14 +34,15 @@ try {
   assert.equal((await send('/cases','GET',undefined,{})).status,401);
   assert.equal((await send('/me')).status,200); // independent from public-form activation
   assert.equal((await send('/cases?page=-1')).status,422);
-  const example={name:'Jan Testowy',email:'jan@example.test',phone:'+48515114676',address:{street:'Testowa',building:'1',apartment:'',postcode:'00-001',city:'Warszawa',commune:'Warszawa',county:'Warszawa',province:'mazowieckie',country:'PL',source:'manual'},installation:'Fotowoltaika',inverter:'SERIAL',battery:'',message:'Synthetic service description',privacy:true,website:''};
-  for(let i=0;i<14;i++)await insertService(db,{...example,name:`Jan ${i}`},await digest(`key${i}`),await digest(`body${i}`),now+i);
+  const example={name:'Jan Testowy',email:'jan@example.test',phone:'+48515114676',address:{street:'Testowa',building:'1',apartment:'',postcode:'00-001',city:'Warszawa',commune:'Warszawa',county:'Warszawa',province:'mazowieckie',country:'PL',source:'manual'},installation:'Fotowoltaika',wifiSerial:'WIFI-SERIAL-01',message:'Synthetic service description',privacy:true,website:''};
+  for(let i=0;i<14;i++)await insertService(db,{...example,name:`Jan ${i}`,wifiSerial:`WIFI-SERIAL-${String(i).padStart(2,'0')}`},await digest(`key${i}`),await digest(`body${i}`),now+i);
   const listing=await (await send('/cases')).json();assert.equal(listing.cases.length,12);assert.equal(listing.total,14);assert.equal(listing.counts.serwis,14);
   assert.ok(listing.cases.every(row=>!('email' in row.data)&&row.data.message===''));
   assert.equal((await (await send('/cases?page=2')).json()).cases.length,2);
   assert.equal((await (await send('/cases?q=Jan%2013')).json()).total,1);
+  assert.equal((await (await send('/cases?q=WIFI-SERIAL-13')).json()).total,1);
   assert.equal((await (await send('/cases?q=%25')).json()).total,0); // literal SQL wildcard
-  const id=listing.cases[0].id;const initial=await (await send(`/cases/${id}`)).json();assert.equal(initial.data.address.commune,'Warszawa');assert.equal(initial.events.length,1);
+  const id=listing.cases[0].id;const initial=await (await send(`/cases/${id}`)).json();assert.equal(initial.data.address.commune,'Warszawa');assert.equal(initial.data.wifiSerial,'WIFI-SERIAL-13');assert.equal(initial.events.length,1);
   assert.equal((await send(`/cases/${id}`,'PATCH',{revision:1,status:'closed',owner:'admin',note:'First note'})).status,200);
   const closed=await (await send(`/cases/${id}`)).json();assert.equal(closed.revision,2);assert.equal(closed.status,'closed');assert.equal(closed.events.length,2);
   let row=await db.prepare('SELECT closed_at,delete_after FROM cases WHERE id=?').bind(id).first();assert.equal(row.delete_after-row.closed_at,86400000);
@@ -61,6 +62,13 @@ try {
   await db.prepare("UPDATE cases SET submitted_at=?,updated_at=?,status='closed' WHERE id=?").bind(now-172800000,now-172800000,expired).run();
   assert.equal((await send(`/cases/${expired}`)).status,404);
   assert.equal((await (await send('/cases')).json()).total,13);
+  const legacyId='99999999-9999-4999-8999-999999999999';
+  await db.prepare(`INSERT INTO cases (id,reference,module,submitted_at,updated_at,name,email,phone,subject,message,address_json,installation_json,privacy_accepted_at,idempotency_key_hash,fingerprint) VALUES (?,'SRV-2026-000099','serwis',?,?,'Klient Archiwalny','legacy@example.test','+48515114676','Fotowoltaika','Opis archiwalny',?,?,?,?,?)`)
+    .bind(legacyId,now-1000,now-1000,JSON.stringify(example.address),JSON.stringify({installation:'Fotowoltaika',inverter:'LEGACY-INV-1',battery:'LEGACY-BAT-2'}),now-1000,await digest('legacy-key'),await digest('legacy-fp')).run();
+  const legacyDetail=await (await send(`/cases/${legacyId}`)).json();
+  assert.equal(legacyDetail.data.inverter,'LEGACY-INV-1');
+  assert.equal(legacyDetail.data.battery,'LEGACY-BAT-2');
+  assert.equal(legacyDetail.data.wifiSerial,undefined);
   await db.prepare('UPDATE administrators SET auth_version=2').run();assert.equal((await send('/me')).status,401);
   await db.prepare('UPDATE administrators SET auth_version=1').run();await db.prepare('UPDATE admin_sessions SET expires_at=?').bind(now+1).run();assert.equal((await send('/cases')).status,401);
   await db.prepare('UPDATE admin_sessions SET expires_at=?').bind(now+60000).run();

@@ -1,13 +1,15 @@
 ---
 import '../styles/global.css';
-import CookiePreferences from '../components/CookiePreferences.astro';
 import favicon from '../assets/figma/desktop-imgSymbol.svg?url';
 import robotoLatin from '@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2?url';
 import robotoExtended from '../assets/fonts/roboto-polish-wght-normal.woff2?url';
 import {publishedTexts} from '../data/published';
 const homeCopy=publishedTexts('home');
-interface Props { title?: string; description?: string; }
-const { title = `RPV — ${homeCopy.heroLine1} ${homeCopy.heroLine2}`, description = 'Instalacje fotowoltaiczne i systemy energetyczne dla domów, firm i inwestycji. Poznaj ofertę RPV.' } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; }
+const { title = `RPV — ${homeCopy.heroLine1} ${homeCopy.heroLine2}`, description = 'Instalacje fotowoltaiczne i systemy energetyczne dla domów, firm i inwestycji. Poznaj ofertę RPV.', noindex = false } = Astro.props;
+const productionSite = process.env.PRODUCTION_SITE === 'true';
+const shouldIndex = productionSite && !noindex;
+const canonicalUrl = shouldIndex && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 <!doctype html>
 <html lang="pl">
@@ -16,7 +18,8 @@ const { title = `RPV — ${homeCopy.heroLine1} ${homeCopy.heroLine2}`, descripti
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#000000" />
-    <meta name="robots" content="noindex, nofollow" />
+    {!shouldIndex && <meta name="robots" content="noindex, nofollow" />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <link rel="preload" href={robotoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={robotoExtended} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href={favicon} />
@@ -25,6 +28,5 @@ const { title = `RPV — ${homeCopy.heroLine1} ${homeCopy.heroLine2}`, descripti
   <body>
     <a class="skip-link" href="#main">Przejdź do treści</a>
     <slot />
-    <CookiePreferences />
   </body>
 </html>

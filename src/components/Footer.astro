@@ -10,10 +10,10 @@ const home = import.meta.env.BASE_URL;
   <div class="footer-columns container">
     <div class="footer-brand"><Brand variant="footer" projectFooter={projectFooter} /><p>{publicContact.footerDescription}</p></div>
     <nav aria-label="Oferta"><h2>Oferta</h2>{audiences.map(a => <a href={`${home}${a.slug}/`}>{a.title}</a>)}</nav>
-    <nav aria-label="Linki w stopce"><h2>Linki</h2><a href={`${home}realizacje/`}>Realizacje</a><a href={`${home}o-nas/`}>O nas</a><a href={`${import.meta.env.BASE_URL}kontakt/`}>Kontakt</a><a href={`${home}poradnik/`}>Poradnik</a>{extended && <a href={`${home}faq/`}>FAQ</a>}<button type="button" data-cookie-open disabled>Ustawienia cookies</button></nav>
+    <nav aria-label="Linki w stopce"><h2>Linki</h2><a href={`${home}realizacje/`}>Realizacje</a><a href={`${home}o-nas/`}>O nas</a><a href={`${import.meta.env.BASE_URL}kontakt/`}>Kontakt</a><a href={`${home}poradnik/`}>Poradnik</a>{extended && <a href={`${home}faq/`}>FAQ</a>}</nav>
     <div class="contact"><h2>{publicContact.footerContactHeading}</h2><a href={publicPhoneHref}>{publicContact.phone}</a><a href={`mailto:${publicContact.email}`}>{publicContact.email}</a></div>
   </div>
-  <div class="footer-bottom container"><p>@ Copyright by Consmatt. All rights reserved.</p><nav aria-label="Informacje prawne"><span>Polityka prywatności</span><span>Polityka cookies</span><span>Regulamin</span></nav></div>
+  <div class="footer-bottom container"><p>@ Copyright by Consmatt. All rights reserved.</p><nav aria-label="Informacje prawne"><a href={`${home}polityka-prywatnosci/`}>Polityka prywatności</a><a href={`${home}polityka-cookies/`}>Polityka cookies</a><a href={`${home}regulamin/`}>Regulamin</a></nav></div>
 </footer>
 <style>
   .footer { padding-block: 64px 32px; }
@@ -46,11 +46,11 @@ const home = import.meta.env.BASE_URL;
     .footer-bottom { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
     .footer-bottom p { font-size: 11px; line-height: 17px; max-width: 42%; }
     .footer-bottom nav { flex-direction: row; flex-wrap: nowrap; gap: 16px; }
-    .footer-bottom nav > span { font-size: 11px; line-height: 17px; }
+    .footer-bottom nav > a { font-size: 11px; line-height: 17px; }
   }
   @media (max-width: 699px) {
     .footer-bottom { gap: 12px; }
-    .footer-bottom p, .footer-bottom nav > span { font-size: 9px; line-height: 14px; }
+    .footer-bottom p, .footer-bottom nav > a { font-size: 9px; line-height: 14px; }
     .footer-bottom nav { gap: 10px; }
   }
 </style>

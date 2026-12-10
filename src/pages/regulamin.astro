@@ -1,0 +1,124 @@
+---
+import LegalDocument, { type LegalTocItem } from '../components/content/LegalDocument.astro';
+import { publicContact, publicPhoneHref } from '../data/published';
+
+const home = import.meta.env.BASE_URL;
+
+const toc: LegalTocItem[] = [
+  { id: 'postanowienia-ogolne', index: '01', title: 'Postanowienia ogólne' },
+  { id: 'zakres-uslug', index: '02', title: 'Rodzaj i zakres usług' },
+  { id: 'wymagania-techniczne', index: '03', title: 'Wymagania techniczne' },
+  { id: 'zasady-korzystania', index: '04', title: 'Zasady korzystania' },
+  { id: 'umowa', index: '05', title: 'Zawarcie i rozwiązanie umowy' },
+  { id: 'reklamacje', index: '06', title: 'Postępowanie reklamacyjne' },
+  { id: 'prawa-autorskie', index: '07', title: 'Własność intelektualna i dane' },
+  { id: 'postanowienia-koncowe', index: '08', title: 'Postanowienia końcowe' },
+];
+---
+<LegalDocument
+  title="Regulamin"
+  breadcrumb="Regulamin"
+  eyebrow="INFORMACJE PRAWNE / USŁUGI ELEKTRONICZNE"
+  description="Regulamin świadczenia usług drogą elektroniczną i zasady korzystania z serwisu internetowego rpv.pl."
+  lead="Niniejszy regulamin określa zasady korzystania z serwisu internetowego rpv.pl oraz warunki nieodpłatnego świadczenia usług drogą elektroniczną, w tym korzystania z formularza kontaktowego i zgłoszeń serwisowych."
+  toc={toc}
+  currentSlug="regulamin"
+>
+  <section id="postanowienia-ogolne" aria-labelledby="postanowienia-ogolne-title">
+    <p class="eyebrow">01</p>
+    <h2 id="postanowienia-ogolne-title">Postanowienia ogólne i dane Usługodawcy</h2>
+    <p>
+      Regulamin został wydany na podstawie art. 8 ust. 1 pkt 1 ustawy z dnia 18 lipca 2002 r. o świadczeniu usług drogą elektroniczną i określa zasady korzystania z serwisu internetowego dostępnego pod adresem <strong>https://rpv.pl</strong>.
+    </p>
+    <ul>
+      <li><strong>Usługodawca:</strong> RPV SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ</li>
+      <li><strong>Adres siedziby:</strong> Sobawiny 45, 26-300 Sobawiny</li>
+      <li><strong>Dane rejestrowe:</strong> NIP 7681844003, KRS 0000850488, REGON 386550402</li>
+      <li><strong>Dane kontaktowe:</strong> e-mail <a href={`mailto:${publicContact.email}`}>{publicContact.email}</a>, telefon <a href={publicPhoneHref}>{publicContact.phone}</a></li>
+    </ul>
+  </section>
+
+  <section id="zakres-uslug" aria-labelledby="zakres-uslug-title">
+    <p class="eyebrow">02</p>
+    <h2 id="zakres-uslug-title">Rodzaj i zakres usług świadczonych drogą elektroniczną</h2>
+    <p>Usługodawca świadczy za pośrednictwem serwisu następujące nieodpłatne usługi drogą elektroniczną:</p>
+    <ul>
+      <li>udostępnianie treści informacyjnych o ofercie (instalacje fotowoltaiczne, magazyny energii, pompy ciepła, klimatyzacje, rozdzielnice i elektryka, dofinansowania OZE), realizacjach, poradniku oraz najczęściej zadawanych pytaniach (FAQ),</li>
+      <li>udostępnienie <a href={`${home}kontakt/`}>formularza kontaktowego</a> służącego do przesłania zapytania ofertowego lub ogólnego,</li>
+      <li>udostępnienie <a href={`${home}serwis/`}>formularza zgłoszenia serwisowego</a> umożliwiającego zgłoszenie problemu z instalacją oraz dołączenie opcjonalnych zdjęć lub dokumentów PDF.</li>
+    </ul>
+    <p>
+      Serwis ma charakter informacyjno-kontaktowy i nie stanowi sklepu internetowego. Informacje prezentowane w serwisie nie stanowią oferty w rozumieniu art. 66 Kodeksu cywilnego, lecz zaproszenie do zawarcia umowy. Przyjęcie zgłoszenia serwisowego przez formularz nie jest równoznaczne z potwierdzeniem terminu wizyty ani warunków naprawy — szczegóły są każdorazowo ustalane indywidualnie z użytkownikiem.
+    </p>
+  </section>
+
+  <section id="wymagania-techniczne" aria-labelledby="wymagania-techniczne-title">
+    <p class="eyebrow">03</p>
+    <h2 id="wymagania-techniczne-title">Wymagania techniczne</h2>
+    <p>Do prawidłowego korzystania z serwisu niezbędne są:</p>
+    <ul>
+      <li>urządzenie końcowe z dostępem do sieci Internet,</li>
+      <li>aktualna przeglądarka internetowa obsługująca standardy HTML5 i CSS3,</li>
+      <li>włączona obsługa JavaScript w przeglądarce — wymagana do przesłania formularza kontaktowego i serwisowego oraz przejścia weryfikacji antybotowej Cloudflare Turnstile,</li>
+      <li>aktywny adres e-mail lub numer telefonu umożliwiający kontakt zwrotny.</li>
+    </ul>
+    <p>
+      W formularzu serwisowym można załączyć do 5 plików o łącznym rozmiarze do 20 MB po przygotowaniu (formaty JPG, PNG, WebP, HEIC/HEIF oraz PDF; maksymalny rozmiar dokumentu PDF lub gotowego pliku wynosi 5 MB).
+    </p>
+  </section>
+
+  <section id="zasady-korzystania" aria-labelledby="zasady-korzystania-title">
+    <p class="eyebrow">04</p>
+    <h2 id="zasady-korzystania-title">Zasady korzystania i zakaz treści bezprawnych</h2>
+    <ul>
+      <li>Użytkownik zobowiązany jest do korzystania z serwisu w sposób zgodny z prawem, dobrymi obyczajami oraz postanowieniami niniejszego Regulaminu.</li>
+      <li>Zakazane jest dostarczanie przez użytkownika treści o charakterze bezprawnym, naruszających prawa osób trzecich lub zawierających złośliwe oprogramowanie.</li>
+      <li>Zakazane jest podejmowanie działań zakłócających funkcjonowanie serwisu, w tym prób obchodzenia mechanizmów antybotowych, limitów żądań oraz zabezpieczeń infrastruktury.</li>
+      <li>W formularzach należy podawać wyłącznie prawdziwe dane dotyczące własnego zapytania lub instalacji, bez danych osobowych osób trzecich nieobjętych podstawą prawną.</li>
+    </ul>
+  </section>
+
+  <section id="umowa" aria-labelledby="umowa-title">
+    <p class="eyebrow">05</p>
+    <h2 id="umowa-title">Zawarcie i rozwiązanie umowy o świadczenie usług drogą elektroniczną</h2>
+    <p>
+      Umowa o świadczenie usług drogą elektroniczną zostaje zawarta z chwilą rozpoczęcia przeglądania serwisu, a w przypadku usług formularzowych — z chwilą przesłania wypełnionego formularza kontaktowego lub serwisowego.
+    </p>
+    <p>
+      Użytkownik może w każdej chwili zakończyć korzystanie z serwisu poprzez zamknięcie strony w przeglądarce. Umowa dotycząca obsługi wysłanego formularza ulega zakończeniu po udzieleniu odpowiedzi lub zamknięciu obsługi zgłoszenia.
+    </p>
+  </section>
+
+  <section id="reklamacje" aria-labelledby="reklamacje-title">
+    <p class="eyebrow">06</p>
+    <h2 id="reklamacje-title">Postępowanie reklamacyjne</h2>
+    <p>
+      Reklamacje dotyczące technicznego działania serwisu lub usług świadczonych drogą elektroniczną można składać drogą elektroniczną na adres <a href={`mailto:${publicContact.email}`}>{publicContact.email}</a> albo pisemnie na adres siedziby Usługodawcy wskazany w pkt 01.
+    </p>
+    <p>
+      Aby usprawnić rozpatrzenie reklamacji, zalecamy podanie opisu nieprawidłowości, daty jej wystąpienia oraz danych kontaktowych do udzielenia odpowiedzi. Usługodawca rozpatruje reklamację w terminie do 14 dni od dnia jej otrzymania i przekazuje odpowiedź na wskazany adres e-mail lub adres korespondencyjny.
+    </p>
+  </section>
+
+  <section id="prawa-autorskie" aria-labelledby="prawa-autorskie-title">
+    <p class="eyebrow">07</p>
+    <h2 id="prawa-autorskie-title">Własność intelektualna i ochrona danych</h2>
+    <p>
+      Wszelkie teksty, grafiki, układy stron, znaki towarowe oraz zdjęcia publikowane w serwisie podlegają ochronie prawnej. Ich kopiowanie, rozpowszechnianie lub wykorzystywanie w celach komercyjnych bez uprzedniej zgody Usługodawcy jest zabronione.
+    </p>
+    <p>
+      Zasady przetwarzania danych osobowych opisuje <a href={`${home}polityka-prywatnosci/`}>Polityka prywatności</a>, natomiast informacje dotyczące plików cookies znajdują się w <a href={`${home}polityka-cookies/`}>Polityce cookies</a>.
+    </p>
+  </section>
+
+  <section id="postanowienia-koncowe" aria-labelledby="postanowienia-koncowe-title">
+    <p class="eyebrow">08</p>
+    <h2 id="postanowienia-koncowe-title">Postanowienia końcowe</h2>
+    <p>
+      W sprawach nieuregulowanych niniejszym Regulaminem zastosowanie mają właściwe przepisy prawa polskiego, w szczególności Kodeks cywilny, ustawa o świadczeniu usług drogą elektroniczną oraz ustawa o prawach konsumenta.
+    </p>
+    <p>
+      Usługodawca zastrzega sobie prawo do zmiany Regulaminu z ważnych przyczyn prawnych lub technicznych. Aktualna wersja dokumentu jest zawsze publikowana na tej stronie.
+    </p>
+  </section>
+</LegalDocument>

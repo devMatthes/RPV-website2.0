@@ -4,7 +4,7 @@ export type CaseStatus = keyof typeof statuses;
 export interface AdminCase {
   id: string; module: AdminModule; client: string; location: string; subject: string;
   summary: string; message: string; date: string; status: CaseStatus; owner: string;
-  email: string; phone: string; installation?: { address: string; serial: string; battery: string };
+  email: string; phone: string; installation?: { address: string; wifiSerial: string };
   attachments: { name: string; size: string }[];
 }
 export const owners = ['Nieprzypisane', 'Piotr M.', 'Katarzyna S.'];
@@ -32,7 +32,7 @@ export const adminCases: AdminCase[] = (['serwis', 'kontakt'] as const).flatMap(
       owner: (service ? [0, 3, 6] : [0, 2]).includes(i) ? owners[0] : owners[service ? ([0,1,2,0,1,2][i % 6] || 1) : 1 + i % 2],
       email: service && i === 0 ? 'anna.nowak@example.com' : !service && i === 0 ? 'jan.kowalski@example.com' : `klient.${module}.${number}@example.com`,
       phone: `+48 500 000 ${String(number).padStart(3, '0')}`,
-      installation: service ? { address: `ul. Przykładowa 12, ${cities[i % 6]}`, serial: `DEMO-FAL-${String(number).padStart(5, '0')}`, battery: 'Nie podano' } : undefined,
+      installation: service ? { address: `ul. Przykładowa 12, ${cities[i % cities.length]}`, wifiSerial: `DEMO-WIFI-${String(number).padStart(5, '0')}` } : undefined,
       attachments: service && i === 0 ? [{ name: 'falownik.jpg', size: '1,8 MB' }, { name: 'komunikat-bledu.jpg', size: '0,8 MB' }] : [],
     };
   });

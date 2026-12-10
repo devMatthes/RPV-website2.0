@@ -94,6 +94,24 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      - name: Build for Cloudflare Pages production
+        run: npm run build
+        env:
+          CMS_PUBLICATION_FILE: .publication/site.json
+          PRODUCTION_SITE: 'true'
+          PUBLIC_SERVICE_API_URL: ${{ vars.SERVICE_API_URL }}
+          PUBLIC_TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY }}
+      - name: Verify production build routes, SEO and media
+        run: node scripts/publication-check.mjs
+        env:
+          PRODUCTION_SITE: 'true'
+      - name: Upload Cloudflare Pages artifact
+        if: vars.CLOUDFLARE_PAGES_ENABLED == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: cloudflare-pages-dist
+          path: dist
+          retention-days: 1
 
   deploy:
     timeout-minutes: 15
@@ -113,13 +131,42 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
-      - name: Acknowledge CMS publication
-        if: always() && inputs.publication_id != ''
-        run: node scripts/publication-notify.mjs
+
+  deploy-cloudflare-pages:
+    timeout-minutes: 15
+    if: vars.CLOUDFLARE_PAGES_ENABLED == 'true'
+    needs: [build, service-e2e, backend-container]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment:
+      name: cloudflare-pages
+      url: https://rpv.pl
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Download Cloudflare Pages artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: cloudflare-pages-dist
+          path: dist
+      - name: Deploy to Cloudflare Pages
+        run: |
+          if [ -z "${CLOUDFLARE_PAGES_PROJECT}" ]; then
+            echo "Missing CLOUDFLARE_PAGES_PROJECT repository variable" >&2
+            exit 1
+          fi
+          npx wrangler pages deploy dist --project-name="${CLOUDFLARE_PAGES_PROJECT}" --branch=main
         env:
-          PUBLICATION_API_URL: ${{ vars.SERVICE_API_URL }}
-          PUBLICATION_ID: ${{ inputs.publication_id }}
-          PUBLICATION_RESULT: ${{ steps.deployment.outcome }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
 
   service-e2e:
     runs-on: ubuntu-latest
@@ -148,17 +195,19 @@ jobs:
       - name: Validate backend deployment image
         run: docker build -t rpv-api-test .
 
-  publication-failed:
-    if: always() && inputs.publication_id != '' && (needs.build.result != 'success' || needs.service-e2e.result != 'success' || needs.backend-container.result != 'success')
-    needs: [build, service-e2e, backend-container]
+  publication-notify:
+    timeout-minutes: 10
+    if: always() && inputs.publication_id != ''
+    needs: [build, service-e2e, backend-container, deploy, deploy-cloudflare-pages]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v7
-      - run: node scripts/publication-notify.mjs
+      - name: Acknowledge CMS publication
+        run: node scripts/publication-notify.mjs
         env:
           PUBLICATION_API_URL: ${{ vars.SERVICE_API_URL }}
           PUBLICATION_ID: ${{ inputs.publication_id }}
-          PUBLICATION_RESULT: failure
+          PUBLICATION_RESULT: ${{ needs.build.result == 'success' && needs.service-e2e.result == 'success' && needs.backend-container.result == 'success' && (needs.deploy.result == 'success' || needs.deploy-cloudflare-pages.result == 'success') && needs.deploy.result != 'failure' && needs.deploy.result != 'cancelled' && needs.deploy-cloudflare-pages.result != 'failure' && needs.deploy-cloudflare-pages.result != 'cancelled' && 'success' || 'failure' }}

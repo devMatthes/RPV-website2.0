@@ -441,3 +441,41 @@ Przed fizycznym usunięciem powstaje prywatny rejestr R2 zawierający wyłączni
 Odtwarzanie odbywa się w jawnym trybie `RECOVERY_MODE=true`. Publiczne formularze, odczyt danych i publikowanie CMS są wtedy zablokowane. Endpoint `/api/admin/maintenance/recovery` wymaga administratora/Access, właściwego hosta i Origin. Punkt kontrolny zachowuje liczniki kosztów i bieżące statusy/terminy, odtworzona baza jest oczyszczana według niezależnego rejestru R2, a miejsce jest przeliczane z całego rzeczywistego R2. Tryb nie wyłącza się automatycznie; operator sprawdza wynik i brakujące pliki. Baza nie odtwarza fizycznie usuniętego R2 — szczegóły i ograniczenia w [retention.md](retention.md).
 
 QA: nowy `cf:retention:test` używa rzeczywistych lokalnych D1/R2, eksportuje SQL przez Wrangler i importuje go do drugiej, odizolowanej bazy. Sprawdza granicę 24 h, reopen, brak przedłużania retencji, kaskady, zapis rejestru przed purge, awarie put/delete, limity, partię 50 z 51 plików, blokadę równoległych prac, wygasanie danych technicznych, CSRF/autoryzację, kwarantannę oraz odtworzenie aktywnej wersji bez wskrzeszenia usuniętej sprawy. Potwierdza zachowanie statusu otwartej ponownie sprawy, nienaruszony termin innej zamkniętej sprawy, niewycofanie liczników kosztów i dokładne miejsce R2 po recovery. Wygasanie rejestru działa także dla obiektów nowszych od przywróconego D1. Regresje migracji i prywatnych plików oraz TypeScript przechodzą. Pełne CI zawiera nowy test i dotychczasowe testy API/CMS/publikacji/przeglądarkowe. Produkcja nie była cofana ani wypełniana syntetycznymi zgłoszeniami; dostępność Time Travel została sprawdzona przez pobranie bookmarków obu baz.
+
+## Produkcyjny build Cloudflare Pages (`rpv.pl`)
+
+Publiczna witryna wspiera dwa niezależne tryby budowania, dzięki czemu podgląd na GitHub Pages może działać równolegle aż do przełączenia domeny `rpv.pl`:
+
+- **Podgląd GitHub Pages (`GITHUB_PAGES=true`)**: `site: 'https://devmatthes.github.io'`, `base: '/RPV-website2.0'`, zachowuje `<meta name="robots" content="noindex, nofollow" />` na wszystkich stronach.
+- **Produkcja Cloudflare Pages (`PRODUCTION_SITE=true`)**: `site: 'https://rpv.pl'`, `base: '/'`. Tryb produkcyjny wyklucza się z `GITHUB_PAGES=true` oraz `PANEL_BUILD=true`.
+
+Polecenia lokalne:
+
+```sh
+npm run build:prod
+npm run prod:check
+```
+
+### Co robi tryb `PRODUCTION_SITE=true`
+
+- **SEO i kanoniczne URL**: na stronach publicznych pomija `<meta name="robots" content="noindex, nofollow" />` i emituje `<link rel="canonical" href="https://rpv.pl/..." />`. Strona błędu `404.html` oraz szablony panelu (`AdminLayout.astro`, `LiveAdminLayout.astro`) zachowują `noindex`.
+- **Wykluczenie tras niepublicznych**: po zakończeniu `astro build` integracja w `astro.config.mjs` usuwa z `dist/` katalog `panel/` (wersje demonstracyjne `/panel/serwis/`, `/panel/kontakt/`, `/panel/live/`) oraz statyczne makiety podglądu `/kontakt/potwierdzenie/`, `/kontakt/blad/` i `/serwis/potwierdzenie/`, a także odłączone paczki JS panelu w `dist/_astro/`. Nie wpływa to na izolowany build panelu (`npm run cf:panel:build` / `PANEL_BUILD=true`) ani na lokalny serwer testów Playwright.
+- **Pliki produkcyjne Cloudflare Pages**: generuje `dist/robots.txt` (`User-agent: *`, `Allow: /`) oraz `dist/_headers` z nagłówkami bezpieczeństwa (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Strict-Transport-Security`) i niezmiennym cache (`Cache-Control: public, max-age=31536000, immutable`) dla `/_astro/*` i `/cms/*`.
+- **Weryfikacja w CI**: `scripts/production-check.mjs` (wywoływane także automatycznie przez `scripts/publication-check.mjs` przy `PRODUCTION_SITE=true`) potwierdza brak `dist/panel/` i makiet podglądu, brak `noindex` na stronach publicznych, obecność `noindex` na `404.html`, kanoniczne URL `https://rpv.pl`, obecność stron prawnych (`/polityka-prywatnosci/`, `/polityka-cookies/`, `/regulamin/`), `robots.txt` i `_headers`, brak pozostałości `/RPV-website2.0/` lub `/api/admin/` oraz limit rozmiaru 256 MiB.
+
+### Zmienne i sekrety GitHub Actions dla `.github/workflows/pages.yml`
+
+Workflow `.github/workflows/pages.yml` zachowuje spójny przepływ publikacji CMS przez OIDC (`publication-fetch.mjs` → build Astro → deploy → `publication-notify.mjs`) zarówno dla podglądu GitHub Pages, jak i dla produkcji Cloudflare Pages. Obie ścieżki są sterowane niezależnymi zmiennymi repozytorium:
+
+| Typ | Nazwa | Opis |
+| --- | --- | --- |
+| Variable | `PAGES_ENABLED` | Ustaw `true`, aby utrzymać publikację podglądu na GitHub Pages (ustaw `false` po przełączeniu produkcji na `rpv.pl`, jeśli podgląd nie jest już potrzebny). |
+| Variable | `CLOUDFLARE_PAGES_ENABLED` | Ustaw `true`, aby włączyć build `PRODUCTION_SITE=true` i wdrożenie `wrangler pages deploy dist` do Cloudflare Pages. |
+| Variable | `CLOUDFLARE_PAGES_PROJECT` | Nazwa projektu Cloudflare Pages docelowej witryny (np. `rpv-website`). |
+| Variable lub Secret | `CLOUDFLARE_ACCOUNT_ID` | Identyfikator konta Cloudflare używany przez Wrangler podczas wdrożenia Pages (workflow czyta sekret, a przy jego braku zmienną repozytorium). |
+| Secret | `CLOUDFLARE_API_TOKEN` | Token API Cloudflare o minimalnych uprawnieniach **Account → Cloudflare Pages → Edit** przeznaczony wyłącznie do wdrożeń statycznej witryny z GitHub Actions. |
+| Variable | `SERVICE_API_URL` | Publiczny adres API formularzy (np. `https://panel.rpv.pl`) używany przez build witryny i pobieranie snapshotu CMS przez OIDC. |
+| Variable | `TURNSTILE_SITEKEY` | Publiczny klucz sitekey widgetu Cloudflare Turnstile dla formularzy kontaktowego i serwisowego. |
+
+Token `CLOUDFLARE_API_TOKEN` przechowuj wyłącznie w GitHub Actions Secrets — nigdy w kodzie, zmiennych `PUBLIC_*`, zmiennych repozytorium ani logach. Przed włączeniem `CLOUDFLARE_PAGES_ENABLED=true` utwórz projekt Cloudflare Pages (Direct Upload) i podepnij domeny `rpv.pl` oraz `www.rpv.pl` zgodnie z planem przełączenia DNS.
+
