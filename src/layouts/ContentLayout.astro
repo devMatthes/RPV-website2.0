@@ -2,10 +2,10 @@
 import BaseLayout from './BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-interface Props { title: string; description: string; about?: boolean; editorial?: boolean; }
-const {title,description,about=false,editorial=false}=Astro.props;
+interface Props { title: string; description: string; about?: boolean; editorial?: boolean; noindex?: boolean; }
+const {title,description,about=false,editorial=false,noindex=false}=Astro.props;
 ---
-<BaseLayout title={`${title} — RPV`} description={description}><div class:list={['content-page',{about,editorial}]}><Header /><main id="main"><slot /></main><Footer extended projectFooter /></div></BaseLayout>
+<BaseLayout title={`${title} — RPV`} description={description} noindex={noindex}><div class:list={['content-page',{about,editorial}]}><Header /><main id="main"><slot /></main><Footer extended projectFooter /></div></BaseLayout>
 <style>
 .content-page{position:relative;isolation:isolate;max-width:1920px;margin-inline:auto}
 .content-page::before{content:'';position:absolute;inset:0 0 auto;height:680px;background:linear-gradient(to bottom,#1b85e81a,transparent);z-index:-1;pointer-events:none}

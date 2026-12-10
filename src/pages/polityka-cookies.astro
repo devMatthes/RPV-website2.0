@@ -1,0 +1,79 @@
+---
+import LegalDocument, { type LegalTocItem } from '../components/content/LegalDocument.astro';
+import { publicContact, publicPhoneHref } from '../data/published';
+
+const home = import.meta.env.BASE_URL;
+
+const toc: LegalTocItem[] = [
+  { id: 'czym-sa-cookies', index: '01', title: 'Czym są pliki cookies' },
+  { id: 'stosowane-mechanizmy', index: '02', title: 'Mechanizmy stosowane na rpv.pl' },
+  { id: 'brak-sledzenia', index: '03', title: 'Brak analityki i marketingu' },
+  { id: 'zarzadzanie', index: '04', title: 'Ustawienia przeglądarki' },
+  { id: 'zmiany-i-kontakt', index: '05', title: 'Zmiany i kontakt' },
+];
+---
+<LegalDocument
+  title="Polityka cookies"
+  breadcrumb="Polityka cookies"
+  eyebrow="INFORMACJE PRAWNE / COOKIES"
+  description="Informacje o plikach cookies i technologiach bezpieczeństwa stosowanych w serwisie rpv.pl."
+  lead="Serwis publiczny rpv.pl ogranicza użycie technologii zapisywanych w przeglądarce wyłącznie do mechanizmów ściśle niezbędnych dla bezpieczeństwa i działania formularzy."
+  toc={toc}
+  currentSlug="polityka-cookies"
+>
+  <section id="czym-sa-cookies" aria-labelledby="czym-sa-cookies-title">
+    <p class="eyebrow">01</p>
+    <h2 id="czym-sa-cookies-title">Czym są pliki cookies i podobne technologie</h2>
+    <p>
+      Pliki cookies (tzw. „ciasteczka”) to niewielkie pliki tekstowe zapisywane przez przeglądarkę na urządzeniu końcowym użytkownika podczas korzystania ze stron internetowych. Podobną funkcję techniczną mogą pełnić mechanizmy pamięci przeglądarki (np. <code>localStorage</code> lub <code>sessionStorage</code>) wykorzystywane do zapewnienia poprawnego i bezpiecznego działania serwisu.
+    </p>
+    <p>
+      Podmiotem odpowiedzialnym za serwis <strong>rpv.pl</strong> jest <span class="placeholder">[UZUPEŁNIJ: pełna nazwa firmy / forma prawna, np. RPV Sp. z o.o.]</span>, <span class="placeholder">[UZUPEŁNIJ: adres siedziby]</span>, NIP: <span class="placeholder">[UZUPEŁNIJ: NIP]</span>.
+    </p>
+  </section>
+
+  <section id="stosowane-mechanizmy" aria-labelledby="stosowane-mechanizmy-title">
+    <p class="eyebrow">02</p>
+    <h2 id="stosowane-mechanizmy-title">Jakie mechanizmy techniczne stosujemy</h2>
+    <p>Na publicznej stronie <strong>rpv.pl</strong> stosujemy wyłącznie rozwiązania ściśle niezbędne do bezpieczeństwa transmisji i ochrony formularzy przed nadużyciami:</p>
+    <ul>
+      <li><strong>Cloudflare Turnstile (ochrona formularzy <a href={`${home}kontakt/`}>/kontakt/</a> i <a href={`${home}serwis/`}>/serwis/</a>):</strong> mechanizm weryfikacji antybotowej ładowany dopiero po wejściu użytkownika w interakcję z formularzem. Może wykorzystywać ściśle niezbędne techniczne dane przeglądarki i jednorazowe tokeny wyłącznie w celu odróżnienia użytkownika od ruchu automatycznego.</li>
+      <li><strong>Zabezpieczenia infrastruktury Cloudflare:</strong> podczas obsługi żądań przez sieć Cloudflare Pages / Workers mogą być używane ściśle niezbędne mechanizmy ochronne zapobiegające atakom sieciowym i nadużyciom.</li>
+      <li><strong>Wydzielony panel administratora (<code>panel.rpv.pl</code>):</strong> wewnętrzny panel dostępny wyłącznie dla uprawnionych osób po stronie Administratora wykorzystuje ściśle niezbędne pliki cookies uwierzytelniające (Cloudflare Access oraz sesję panelu <code>HttpOnly; SameSite=Strict</code>). Odwiedzający stronę publiczną <strong>rpv.pl</strong> nie otrzymują tych plików.</li>
+    </ul>
+  </section>
+
+  <section id="brak-sledzenia" aria-labelledby="brak-sledzenia-title">
+    <p class="eyebrow">03</p>
+    <h2 id="brak-sledzenia-title">Brak plików analitycznych, marketingowych i cookies podmiotów trzecich</h2>
+    <ul>
+      <li><strong>Brak analityki i reklamy:</strong> w serwisie nie są aktywne żadne narzędzia analityczne, piksele reklamowe ani skrypty remarketingowe. Z tego względu na stronie nie wyświetla się obecnie baner zgody na cookies analityczne i marketingowe.</li>
+      <li><strong>Brak zewnętrznych cookies przy adresach i opiniach:</strong> podpowiedzi adresów w formularzu serwisowym (Google Places API oraz rejestr GUGiK ULDK) i sekcja opinii Google są obsługiwane wyłącznie po stronie serwera (proxy API RPV). Przeglądarka użytkownika nie pobiera w tym zakresie skryptów ani cookies reklamowych podmiotów trzecich.</li>
+    </ul>
+    <p>
+      Jeżeli w przyszłości Administrator zdecyduje się uruchomić narzędzia analityczne lub marketingowe wymagające zgody użytkownika, przed ich aktywacją zostanie wdrożony panel zarządzania zgodami cookies, a niniejsza polityka zostanie odpowiednio zaktualizowana.
+    </p>
+  </section>
+
+  <section id="zarzadzanie" aria-labelledby="zarzadzanie-title">
+    <p class="eyebrow">04</p>
+    <h2 id="zarzadzanie-title">Zarządzanie cookies w przeglądarce</h2>
+    <p>
+      Użytkownik może w każdej chwili zmienić ustawienia dotyczące plików cookies lub usunąć zapisane dane w ustawieniach swojej przeglądarki internetowej (m.in. Google Chrome, Mozilla Firefox, Apple Safari, Microsoft Edge).
+    </p>
+    <p>
+      Zablokowanie mechanizmów ściśle niezbędnych lub skryptów zabezpieczających może uniemożliwić przejście weryfikacji antybotowej Cloudflare Turnstile w formularzach online. W takiej sytuacji możesz zawsze skontaktować się z nami bezpośrednio telefonicznie (<a href={publicPhoneHref}>{publicContact.phone}</a>) lub mailowo (<a href={`mailto:${publicContact.email}`}>{publicContact.email}</a>).
+    </p>
+  </section>
+
+  <section id="zmiany-i-kontakt" aria-labelledby="zmiany-i-kontakt-title">
+    <p class="eyebrow">05</p>
+    <h2 id="zmiany-i-kontakt-title">Powiązane dokumenty i kontakt</h2>
+    <p>
+      Szczegółowe zasady przetwarzania danych osobowych (w tym okresu przechowywania zgłoszeń i przysługujących Ci praw RODO) znajdziesz w <a href={`${home}polityka-prywatnosci/`}>Polityce prywatności</a>. Zasady korzystania z serwisu określa <a href={`${home}regulamin/`}>Regulamin</a>.
+    </p>
+    <p>
+      Pytania dotyczące niniejszej polityki można kierować na adres <a href={`mailto:${publicContact.email}`}>{publicContact.email}</a> lub telefonicznie: <a href={publicPhoneHref}>{publicContact.phone}</a>.
+    </p>
+  </section>
+</LegalDocument>
