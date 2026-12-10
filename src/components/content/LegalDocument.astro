@@ -33,9 +33,6 @@ const legalPages = [
       <p class="eyebrow">{eyebrow}</p>
       <h1 class="legal-title">{title}</h1>
       <p class="intro-description">{lead}</p>
-      <p class="legal-notice">
-        Wzorzec dokumentu przygotowany dla wdrożenia serwisu <strong>rpv.pl</strong>. Przed uruchomieniem produkcji uzupełnij pola oznaczone jako <code>[UZUPEŁNIJ: …]</code> danymi rejestrowymi spółki i zweryfikuj treść pod kątem aktualnej dokumentacji firmy.
-      </p>
     </header>
     <div class="content-section container legal-layout-wrap">
       <div class="legal-layout">
@@ -64,22 +61,6 @@ const legalPages = [
 <style>
   .legal-header { gap: 20px; padding-bottom: 32px; }
   .legal-doc .legal-title { font: 700 32px/38px var(--font-body); letter-spacing: -.5px; overflow-wrap: break-word; }
-  .legal-notice {
-    width: 100%;
-    padding: 16px 20px;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background: var(--color-card);
-    color: var(--color-muted);
-    font: 400 14px/22px var(--font-body);
-    overflow-wrap: anywhere;
-  }
-  .legal-notice strong { color: var(--color-text); }
-  .legal-notice code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13px;
-    color: var(--color-on-accent);
-  }
   .legal-layout-wrap { padding-top: 24px; }
   .legal-layout {
     display: grid;
@@ -154,10 +135,6 @@ const legalPages = [
     color: var(--color-text);
     text-decoration: underline;
     text-underline-offset: 4px;
-  }
-  .legal-body :global(.placeholder) {
-    color: var(--color-on-accent);
-    font-weight: 500;
   }
   .legal-related {
     display: flex;

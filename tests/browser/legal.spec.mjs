@@ -48,6 +48,10 @@ test('legal pages render cleanly without overflow across responsive viewports', 
       await page.goto(route.path);
       await expect(page.locator('h1')).toHaveText(route.heading);
       await expect(page.locator('.cookie-dialog')).toHaveCount(0);
+      await expect(page.locator('.legal-notice')).toHaveCount(0);
+      await expect(page.locator('main')).toContainText('RPV SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ');
+      await expect(page.locator('main')).toContainText('7681844003');
+      await expect(page.locator('main')).not.toContainText('UZUPEŁNIJ');
       await noOverflow(page);
     }
   }
