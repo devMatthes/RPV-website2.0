@@ -21,7 +21,7 @@ export function validateService(input: unknown): { data: ServiceSubmission; erro
   const data: ServiceSubmission = {
     name: field('name', raw.name, 120), email: field('email', raw.email, 254), phone: phone?.number ?? phoneText,
     address: { street: field('street', addr.street, 160, false), building: field('building', addr.building, 30), apartment: field('apartment', addr.apartment, 30, false), postcode: field('postcode', addr.postcode, 6), city: field('city', addr.city, 120), commune: field('commune', addr.commune, 120), county: field('county', addr.county, 120), province: field('province', addr.province, 40), country: 'PL', source: addr.source === 'google' ? 'google' : 'manual' },
-    installation: field('installation', raw.installation, 60), inverter: field('inverter', raw.inverter, 100, false), battery: field('battery', raw.battery, 100, false), message: field('message', raw.message, 5000), privacy: raw.privacy === true, website: clean(raw.website, 200),
+    installation: field('installation', raw.installation, 60), wifiSerial: field('wifiSerial', raw.wifiSerial, 100), message: field('message', raw.message, 5000), privacy: raw.privacy === true, website: clean(raw.website, 200),
   };
   const emailPattern = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
   const localPart = data.email.split('@')[0];

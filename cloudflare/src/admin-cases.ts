@@ -45,7 +45,7 @@ export async function adminCases(request: Request, env: WorkerEnv, id?: string, 
     if (status) { where+=' AND c.status=?'; params.push(status); }
     if (installation) { where+=' AND c.subject=?'; params.push(installation); }
     if (search) {
-      where += ` AND (c.reference || ' ' || c.name || ' ' || coalesce(c.address_json,'') || ' ' || c.subject) LIKE ? ESCAPE '\\'`;
+      where += ` AND (c.reference || ' ' || c.name || ' ' || coalesce(c.address_json,'') || ' ' || c.subject || ' ' || coalesce(json_extract(c.installation_json,'$.wifiSerial'),'') || ' ' || coalesce(json_extract(c.installation_json,'$.inverter'),'')) LIKE ? ESCAPE '\\'`;
       params.push(`%${search.replace(/[\\%_]/g, char => `\\${char}`)}%`);
     }
     const [rows, total, counts] = await env.DB.batch<Record<string, string | number>>([

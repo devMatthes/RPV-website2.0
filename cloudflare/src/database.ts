@@ -58,7 +58,7 @@ export async function insertService(db: D1Database, data: ServiceSubmission, key
         address_json,installation_json,privacy_accepted_at,idempotency_key_hash,fingerprint)
         SELECT ?, 'SRV-' || ? || '-' || printf('%06d',value), 'serwis',?,?,?,?,?,?,?,?,?,?,?,? FROM counters WHERE key = ?`)
         .bind(id, String(year), now, now, data.name, data.email, data.phone, data.installation, data.message,
-          JSON.stringify(data.address), JSON.stringify({ installation: data.installation, inverter: data.inverter, battery: data.battery }), now, keyHash, fingerprint, counter),
+          JSON.stringify(data.address), JSON.stringify({ installation: data.installation, wifiSerial: data.wifiSerial }), now, keyHash, fingerprint, counter),
       ...files.flatMap((file, position) => [
         db.prepare("UPDATE file_assets SET state = 'ready', expires_at = NULL WHERE id = ? AND state = 'pending'").bind(file.id),
         db.prepare('INSERT INTO case_attachments VALUES (?,?,?)').bind(id, file.id, position),

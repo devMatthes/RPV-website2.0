@@ -14,7 +14,7 @@ let proxy;
 const origin = 'http://127.0.0.1:4321';
 const example = { name: 'Jan Testowy', email: 'jan@example.test', phone: '515 114 676',
   address: { street: 'Testowa', building: '12A', apartment: '', postcode: '00-001', city: 'Warszawa', commune: 'Warszawa', county: 'Warszawa', province: 'mazowieckie', country: 'PL', source: 'manual' },
-  installation: 'Fotowoltaika', inverter: '', battery: '', message: 'Test.', privacy: true, website: '' };
+  installation: 'Fotowoltaika', wifiSerial: 'WIFI-R2-001', message: 'Test.', privacy: true, website: '' };
 try {
   execFileSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'd1', 'migrations', 'apply', 'DB', '--config', 'cloudflare/wrangler.jsonc', '--local', '--persist-to', state], { env: { ...process.env, CI: 'true' } });
   proxy = await getPlatformProxy({ configPath: 'cloudflare/wrangler.jsonc', persist: { path: join(state, 'v3') }, remoteBindings: false });

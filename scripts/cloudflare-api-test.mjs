@@ -13,7 +13,7 @@ const state = await mkdtemp(join(tmpdir(), 'rpv-worker-api-'));
 let proxy; let runtime;
 const example = { name: 'Jan Testowy', email: 'jan@example.test', phone: '515 114 676',
   address: { street: 'Testowa', building: '12A', apartment: '', postcode: '00-001', city: 'Warszawa', commune: 'Warszawa', county: 'Warszawa', province: 'mazowieckie', country: 'PL', source: 'manual' },
-  installation: 'Fotowoltaika', inverter: 'TEST-123', battery: '', message: 'Falownik nie działa.', privacy: true, website: '' };
+  installation: 'Fotowoltaika', wifiSerial: 'WIFI-TEST-123', message: 'Falownik nie działa.', privacy: true, website: '' };
 try {
   execFileSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'd1', 'migrations', 'apply', 'DB', '--config', 'cloudflare/wrangler.jsonc', '--local', '--persist-to', state], { env: { ...process.env, CI: 'true' } });
   proxy = await getPlatformProxy({ configPath: 'cloudflare/wrangler.jsonc', persist: { path: join(state, 'v3') }, remoteBindings: false });
@@ -33,6 +33,9 @@ try {
   assert.equal((await request('/api/service', example)).status, 400);
   assert.equal((await send({ ...example, address: {} })).status, 422);
   assert.equal((await send({ ...example, phone: 'letters' })).status, 422);
+  const missingWifi = await send({ ...example, wifiSerial: '   ' });
+  assert.equal(missingWifi.status, 422);
+  assert.ok((await missingWifi.json()).errors.wifiSerial);
   assert.equal((await send({ ...example, website: 'bot' })).status, 422);
   const invalid = await send({ ...example, privacy: false });
   assert.ok((await invalid.json()).errors.privacy);
@@ -47,6 +50,7 @@ try {
   assert.equal((await first('SELECT count(*) AS n FROM case_events')).n, 1);
   assert.equal((await first('SELECT count(*) AS n FROM file_assets')).n, 0);
   assert.deepEqual(JSON.parse((await first('SELECT address_json FROM cases')).address_json), example.address);
+  assert.deepEqual(JSON.parse((await first('SELECT installation_json FROM cases')).installation_json), { installation: 'Fotowoltaika', wifiSerial: 'WIFI-TEST-123' });
   // A restart/new handler must retain receipts and rate limits in D1.
   assert.equal((await request('/api/service', example, { 'Idempotency-Key': key }, createHandler())).status, 200);
   const parallelKey = crypto.randomUUID();
