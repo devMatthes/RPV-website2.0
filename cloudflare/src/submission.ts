@@ -75,7 +75,7 @@ export async function submitService(request: Request, env: WorkerEnv, key: strin
     const fingerprint = await digest(files.length ? JSON.stringify([data, files.map(file => [file.name, file.hash])]) : JSON.stringify(data));
     if (previous) {
       if (previous.fingerprint !== fingerprint) throw new HttpError(409, 'Dane zmieniły się od poprzedniej wysyłki. Rozpocznij nową wysyłkę.');
-      return { reference: previous.reference, created: false };
+      return { id: previous.id, reference: previous.reference, created: false };
     }
     const proof = objectBody(objectBody(raw).address).proof;
     const teryt = await verifiedTeryt(data.address, proof, env, now); if (teryt) data.address.teryt = teryt;

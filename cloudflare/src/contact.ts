@@ -14,7 +14,7 @@ export async function submitContact(request:Request,env:WorkerEnv,key:string,own
   const previous=await existing(env.DB,keyHash);
   if(previous) {
     if(previous.fingerprint!==fingerprint)throw new HttpError(409,'Dane zmieniły się od poprzedniej wysyłki. Rozpocznij nową wysyłkę.');
-    return {reference:previous.reference,created:false};
+    return {id:previous.id,reference:previous.reference,created:false};
   }
   await consumeWindow(env.DB,owner,'contact',6,3600000,now);
   await consumeWindow(env.DB,await sign('global:contact',secret(env)),'contact-global',env.ENVIRONMENT==='staging'?10:50,86400000,now);

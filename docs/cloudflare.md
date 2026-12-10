@@ -479,3 +479,37 @@ Workflow `.github/workflows/pages.yml` zachowuje spójny przepływ publikacji CM
 
 Token `CLOUDFLARE_API_TOKEN` przechowuj wyłącznie w GitHub Actions Secrets — nigdy w kodzie, zmiennych `PUBLIC_*`, zmiennych repozytorium ani logach. Przed włączeniem `CLOUDFLARE_PAGES_ENABLED=true` utwórz projekt Cloudflare Pages (Direct Upload) i podepnij domeny `rpv.pl` oraz `www.rpv.pl` zgodnie z planem przełączenia DNS.
 
+## Powiadomienia e-mail administratora (Resend)
+
+Worker `rpv-api-production` może wysyłać powiadomienia e-mail do administratora po utworzeniu nowego zgłoszenia serwisowego (`POST /api/service`) lub nowej wiadomości kontaktowej (`POST /api/contact`).
+
+### Minimalny zakres danych (RODO)
+
+Wiadomość e-mail ma charakter wyłącznie powiadamiający i nie zawiera żadnych danych osobowych klienta (imienia, nazwiska, adresu e-mail, telefonu, adresu instalacji ani treści zgłoszenia). Treść zawiera wyłącznie:
+
+- typ formularza (`Serwis` lub `Kontakt`),
+- numer zgłoszenia (`SRV-...` lub `KON-...`),
+- datę i godzinę przyjęcia w strefie `Europe/Warsaw`,
+- bezpośredni link do zgłoszenia w panelu administratora (`https://panel.rpv.pl/panel/?module=serwis&id=<uuid>` lub `?module=kontakt&id=<uuid>`).
+
+Wysyłka wykonywana jest asynchronicznie przez `ctx.waitUntil(...)` z limitem czasu 8 s oraz nagłówkiem `Idempotency-Key: admin-alert-<numer>`. Ponowienia idempotentne (`created: false`), odrzucenia Turnstile, błędy walidacji i limity nie generują powiadomienia. Awaria API Resend lub brak konfiguracji nigdy nie blokuje odpowiedzi `201` dla użytkownika; w logach zapisywany jest wyłącznie minimalny zdarzeniowy wpis JSON bez sekretów, adresów odbiorców i danych klienta.
+
+### Konfiguracja zmiennych i sekretów Workera
+
+| Typ | Nazwa | Opis |
+| --- | --- | --- |
+| Secret | `RESEND_API_KEY` | Klucz API Resend z uprawnieniem wyłącznie do wysyłki (`Sending access`) dla subdomeny `notify.rpv.pl`. Przechowywany wyłącznie jako sekret Workera (`wrangler secret put RESEND_API_KEY --config cloudflare/wrangler.jsonc --env production`). |
+| Secret | `ALERT_EMAIL_TO` | Docelowy adres (lub lista adresów rozdzielonych przecinkiem, np. `alerts@example.com`) odbiorcy powiadomień. Przechowywany wyłącznie jako sekret Workera — nigdy w repozytorium, `wrangler.jsonc`, testach ani dokumentacji. |
+| Var | `ALERT_EMAIL_FROM` | Adres nadawcy w subdomenie wysyłkowej. W `cloudflare/wrangler.jsonc` dla `production` ustawiono `RPV Panel <powiadomienia@notify.rpv.pl>`, a dla `local` i `staging` pustą wartość `""` (bezpieczne wyłączenie wysyłki). |
+
+Jeżeli brakuje dowolnego z pól (`RESEND_API_KEY`, `ALERT_EMAIL_TO` lub `ALERT_EMAIL_FROM`), wysyłka powiadomień jest czystym no-op i nie wykonuje żadnych żądań wychodzących.
+
+### Konfiguracja DNS dla subdomeny `notify.rpv.pl`
+
+Domena wysyłkowa w Resend powinna zostać dodana jako osobna subdomena `notify.rpv.pl`, a nie domena główna `rpv.pl`:
+
+- **Rekord MX domeny głównej `rpv.pl` (`mx01.agnat.pl`) oraz dotychczasowe rekordy SPF/DKIM/DMARC dla `rpv.pl` muszą pozostać całkowicie nienaruszone**, aby nie zakłócić bieżącej poczty firmowej.
+- W strefie DNS Cloudflare dodaj wyłącznie rekordy wskazane przez Resend dla subdomeny `notify.rpv.pl` (DKIM TXT `resend._domainkey.notify.rpv.pl` oraz rekordy SPF/MX dla `send.notify.rpv.pl` z ustawieniem DNS only, bez proxy).
+- Po zweryfikowaniu subdomeny w Resend skonfiguruj sekrety `RESEND_API_KEY` oraz `ALERT_EMAIL_TO` na Workerze `rpv-api-production` (pamiętając o zachowaniu istniejących sekretów przy wdrożeniu).
+
+
