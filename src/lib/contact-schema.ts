@@ -13,7 +13,7 @@ export function validateContact(input: unknown): { data: ContactSubmission; erro
   };
   const phoneText=field('phone',30,false);
   const phone=/^[+\d\s()-]+$/.test(phoneText)?parsePhoneNumberFromString(phoneText,'PL'):undefined;
-  if(phoneText&&!phone?.isValid())errors.phone='Podaj poprawny numer, np. 515 114 676 lub +48 515 114 676.';
+  if(phoneText&&!phone?.isValid())errors.phone='Podaj poprawny numer, np. 44 344 45 51 lub +48 44 344 45 51.';
   const data:ContactSubmission={name:field('name',120),email:field('email',254),phone:phone?.number??phoneText,topic:field('topic',60),message:field('message',5000),privacy:raw.privacy===true,website:field('website',200,false)};
   const local=data.email.split('@')[0];
   if(!/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(data.email)||local.length>64||local.startsWith('.')||local.endsWith('.')||local.includes('..'))errors.email='Podaj poprawny adres e-mail.';

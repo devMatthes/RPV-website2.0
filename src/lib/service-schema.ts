@@ -17,7 +17,7 @@ export function validateService(input: unknown): { data: ServiceSubmission; erro
   };
   const phoneText = field('phone', raw.phone, 30);
   const phone = /^[+\d\s()-]+$/.test(phoneText) ? parsePhoneNumberFromString(phoneText, 'PL') : undefined;
-  if (!phone?.isValid()) errors.phone = 'Podaj poprawny numer, np. 515 114 676 lub +48 515 114 676.';
+  if (!phone?.isValid()) errors.phone = 'Podaj poprawny numer, np. 44 344 45 51 lub +48 44 344 45 51.';
   const data: ServiceSubmission = {
     name: field('name', raw.name, 120), email: field('email', raw.email, 254), phone: phone?.number ?? phoneText,
     address: { street: field('street', addr.street, 160, false), building: field('building', addr.building, 30), apartment: field('apartment', addr.apartment, 30, false), postcode: field('postcode', addr.postcode, 6), city: field('city', addr.city, 120), commune: field('commune', addr.commune, 120), county: field('county', addr.county, 120), province: field('province', addr.province, 40), country: 'PL', source: addr.source === 'google' ? 'google' : 'manual' },

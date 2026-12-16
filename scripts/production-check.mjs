@@ -61,7 +61,7 @@ export async function verifyProductionBuild(distDir = 'dist') {
   }
 
   const robots = await readFile(join(distDir, 'robots.txt'), 'utf8');
-  if (!robots.includes('User-agent: *') || !robots.includes('Allow: /')) {
+  if (!robots.includes('User-agent: *') || !robots.includes('Allow: /') || !robots.includes('Sitemap: https://rpv.pl/sitemap.xml')) {
     throw new Error('Production robots.txt is missing required directives');
   }
 
@@ -75,6 +75,7 @@ export async function verifyProductionBuild(distDir = 'dist') {
   const files = await walkFiles(distDir);
   let totalBytes = 0;
   let publicHtmlCount = 0;
+  const expectedCanonicals = new Set();
 
   for (const file of files) {
     totalBytes += (await stat(file)).size;
@@ -105,6 +106,7 @@ export async function verifyProductionBuild(distDir = 'dist') {
         }
         const expectedPath = rel === 'index.html' ? '/' : `/${rel.replace(/\/index\.html$/, '/')}`;
         const expectedCanonical = `https://rpv.pl${expectedPath}`;
+        expectedCanonicals.add(expectedCanonical);
         if (!html.includes(`<link rel="canonical" href="${expectedCanonical}">`) && !html.includes(`<link rel="canonical" href="${expectedCanonical}" />`)) {
           throw new Error(`Missing expected canonical (${expectedCanonical}) in ${rel}`);
         }
@@ -120,11 +122,25 @@ export async function verifyProductionBuild(distDir = 'dist') {
     }
   }
 
+  const sitemap = await readFile(join(distDir, 'sitemap.xml'), 'utf8');
+  if (!sitemap.includes('<?xml version="1.0" encoding="UTF-8"?>') || !sitemap.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')) {
+    throw new Error('Production sitemap.xml is missing required XML header or urlset');
+  }
+  const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  if (sitemapUrls.length !== expectedCanonicals.size || new Set(sitemapUrls).size !== sitemapUrls.length) {
+    throw new Error(`Production sitemap.xml URL count (${sitemapUrls.length}) does not match public pages (${expectedCanonicals.size})`);
+  }
+  for (const url of sitemapUrls) {
+    if (!expectedCanonicals.has(url)) {
+      throw new Error(`Unexpected URL in production sitemap.xml: ${url}`);
+    }
+  }
+
   if (totalBytes > 256 * 1024 * 1024) {
     throw new Error('Production build exceeds 256 MiB budget');
   }
 
-  console.log(`Production build check passed: ${publicHtmlCount} public pages, no panel/mockups, valid canonicals, robots.txt and _headers.`);
+  console.log(`Production build check passed: ${publicHtmlCount} public pages, no panel/mockups, valid canonicals, sitemap.xml, robots.txt and _headers.`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

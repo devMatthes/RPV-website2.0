@@ -30,7 +30,7 @@ export const textPages:TextPage[]=[
   f('formHeading','Nagłówek formularza','Formularz',slug==='contact'?'Napisz do nas':'Zgłoszenie serwisowe',100,false),f('formDescription','Opis nad formularzem','Formularz',slug==='contact'?'Zapytaj o wycenę, rozwiązania lub współpracę.':'Podaj dane instalacji i opisz problem. Pola oznaczone * są wymagane.',600),
  ]})),
  {slug:'shared',title:'Kontakt i stopka — wspólne',fields:[
-  f('phone','Numer telefonu z prefiksem +48','Dane kontaktowe','+48 515 114 676',30,false,'tel'),f('email','Publiczny adres e-mail','Dane kontaktowe','kontakt@rpv.pl',254,false,'email'),
+  f('phone','Numer telefonu z prefiksem +48','Dane kontaktowe','+48 44 344 45 51',30,false,'tel'),f('email','Publiczny adres e-mail','Dane kontaktowe','kontakt@rpv.pl',254,false,'email'),
   f('footerDescription','Opis firmy w stopce','Stopka','RPV to firma specjalizująca się w projektowaniu i montażu instalacji fotowoltaicznych oraz systemów energetycznych dla domów, firm i dużych inwestycji na terenie całej Polski.',800),
   f('footerContactHeading','Nagłówek kontaktu w stopce','Stopka','Napisz do nas',80,false),
   f('ctaHeading','Nagłówek sekcji kontaktowej','Zaproszenie do kontaktu','Porozmawiajmy o Twojej instalacji.',180),f('ctaDescription','Opis standardowy','Zaproszenie do kontaktu','Opowiedz nam o swoim budynku i potrzebach. Dobierzemy zakres prac i przygotujemy wycenę.',600),f('ctaEditorialDescription','Opis w poradniku','Zaproszenie do kontaktu','Porozmawiajmy o Twoim budynku i planach. Dobór rozwiązania zaczynamy od potrzeb, nie od gotowego zestawu.',600),
@@ -44,7 +44,7 @@ export function validateTexts(page:TextPage,raw:unknown):Record<string,string>{
  const result:Record<string,string>={};
  for(const field of page.fields){const value=input[field.key];if(typeof value!=='string')throw new Error(`Uzupełnij pole: ${field.label}.`);const text=value.normalize('NFC').trim();if(!text||text.length>field.max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)||(!field.multiline&&/[\r\n]/.test(text)))throw new Error(`Sprawdź pole: ${field.label} (maks. ${field.max} znaków).`);
   if(field.type==='email'&&(!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(text)||text.startsWith('.')||text.includes('..')||text.split('@')[0].endsWith('.')))throw new Error('Podaj poprawny publiczny adres e-mail.');
-  if(field.type==='tel'&&(!/^[+\d\s()-]+$/.test(text)||!/^\+[1-9]\d{7,14}$/.test(text.replace(/[\s()-]/g,''))))throw new Error('Podaj numer telefonu z prefiksem kraju, np. +48 515 114 676.');
+  if(field.type==='tel'&&(!/^[+\d\s()-]+$/.test(text)||!/^\+[1-9]\d{7,14}$/.test(text.replace(/[\s()-]/g,''))))throw new Error('Podaj numer telefonu z prefiksem kraju, np. +48 44 344 45 51.');
   result[field.key]=text;
  }
  if(new TextEncoder().encode(JSON.stringify(result)).length>28*1024)throw new Error('Teksty tej grupy są zbyt długie. Skróć je przed zapisem.');return result;

@@ -12,7 +12,7 @@ const api = import.meta.env.PUBLIC_SERVICE_API_URL ?? '';
   <form data-service-form data-api={api} data-phone={publicContact.phone} data-email={publicContact.email} data-turnstile={import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? ''} novalidate autocomplete="on" method="post">
     <fieldset><legend>Dane kontaktowe</legend>
       <FormField name="name" label="Imię i nazwisko *" placeholder="Imię i nazwisko" required autocomplete="section-service name" maxlength={120} />
-      <div class="field-row"><FormField name="phone" label="Telefon *" placeholder="515 114 676" type="tel" inputmode="tel" autocomplete="section-service tel" required maxlength={30} /><FormField name="email" label="Adres e-mail *" placeholder="twoj@email.pl" type="email" inputmode="email" autocomplete="section-service email" required maxlength={254} /></div>
+      <div class="field-row"><FormField name="phone" label="Telefon *" placeholder="44 344 45 51" type="tel" inputmode="tel" autocomplete="section-service tel" required maxlength={30} /><FormField name="email" label="Adres e-mail *" placeholder="twoj@email.pl" type="email" inputmode="email" autocomplete="section-service email" required maxlength={254} /></div>
       <p class="hint">Numer zagraniczny podaj z prefiksem, np. +49. Możesz wkleić numer ze spacjami.</p>
     </fieldset>
     <fieldset><legend>Adres instalacji</legend>

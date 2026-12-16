@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const githubPages = process.env.GITHUB_PAGES === 'true';
@@ -21,7 +21,8 @@ const EXCLUDED_PRODUCTION_DIRS = [
   'serwis/potwierdzenie',
 ];
 
-const PRODUCTION_ROBOTS_TXT = 'User-agent: *\nAllow: /\n';
+const PRODUCTION_SITE_URL = 'https://rpv.pl';
+const PRODUCTION_ROBOTS_TXT = `User-agent: *\nAllow: /\n\nSitemap: ${PRODUCTION_SITE_URL}/sitemap.xml\n`;
 
 const PRODUCTION_HEADERS = `/*
   X-Content-Type-Options: nosniff
@@ -89,6 +90,26 @@ async function pruneUnreferencedAstroScripts(outDir) {
   }
 }
 
+function escapeXml(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
+}
+
+async function writeProductionSitemap(outDir) {
+  const urls = [];
+  for (const file of await collectFiles(outDir, '.html')) {
+    const rel = relative(outDir, file).split(sep).join('/');
+    if (rel === '404.html') continue;
+    const html = await readFile(file, 'utf8');
+    if (/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(html)) continue;
+    const path = rel === 'index.html' ? '/' : `/${rel.replace(/\/index\.html$/, '/')}`;
+    urls.push(new URL(path, PRODUCTION_SITE_URL).href);
+  }
+  const uniqueUrls = [...new Set(urls)].sort();
+  const entries = uniqueUrls.map(url => `  <url><loc>${escapeXml(url)}</loc></url>`).join('\n');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+  await writeFile(join(outDir, 'sitemap.xml'), xml, 'utf8');
+}
+
 function productionSiteOutput() {
   return {
     name: 'rpv-production-site',
@@ -101,13 +122,14 @@ function productionSiteOutput() {
         await pruneUnreferencedAstroScripts(outDir);
         await writeFile(join(outDir, 'robots.txt'), PRODUCTION_ROBOTS_TXT, 'utf8');
         await writeFile(join(outDir, '_headers'), PRODUCTION_HEADERS, 'utf8');
+        await writeProductionSitemap(outDir);
       },
     },
   };
 }
 
 export default defineConfig({
-  site: productionSite ? 'https://rpv.pl' : 'https://devMatthes.github.io',
+  site: productionSite ? PRODUCTION_SITE_URL : 'https://devMatthes.github.io',
   base: githubPages ? '/RPV-website2.0' : '/',
   trailingSlash: 'always',
   output: 'static',
