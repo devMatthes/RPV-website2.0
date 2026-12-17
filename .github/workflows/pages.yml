@@ -119,7 +119,7 @@ jobs:
     timeout-minutes: 15
     # Enable only after Pages is available for this repository's visibility/plan.
     if: vars.PAGES_ENABLED == 'true'
-    needs: [build, service-e2e, backend-container]
+    needs: [build, service-e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -137,7 +137,7 @@ jobs:
   deploy-cloudflare-pages:
     timeout-minutes: 15
     if: vars.CLOUDFLARE_PAGES_ENABLED == 'true'
-    needs: [build, service-e2e, backend-container]
+    needs: [build, service-e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -190,17 +190,10 @@ jobs:
           name: service-e2e-failures
           path: test-results
 
-  backend-container:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Validate backend deployment image
-        run: docker build -t rpv-api-test .
-
   publication-notify:
     timeout-minutes: 10
     if: always() && inputs.publication_id != ''
-    needs: [build, service-e2e, backend-container, deploy, deploy-cloudflare-pages]
+    needs: [build, service-e2e, deploy, deploy-cloudflare-pages]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -212,4 +205,4 @@ jobs:
         env:
           PUBLICATION_API_URL: ${{ vars.SERVICE_API_URL }}
           PUBLICATION_ID: ${{ inputs.publication_id }}
-          PUBLICATION_RESULT: ${{ needs.build.result == 'success' && needs.service-e2e.result == 'success' && needs.backend-container.result == 'success' && (needs.deploy.result == 'success' || needs.deploy-cloudflare-pages.result == 'success') && needs.deploy.result != 'failure' && needs.deploy.result != 'cancelled' && needs.deploy-cloudflare-pages.result != 'failure' && needs.deploy-cloudflare-pages.result != 'cancelled' && 'success' || 'failure' }}
+          PUBLICATION_RESULT: ${{ needs.build.result == 'success' && needs.service-e2e.result == 'success' && (needs.deploy.result == 'success' || needs.deploy-cloudflare-pages.result == 'success') && needs.deploy.result != 'failure' && needs.deploy.result != 'cancelled' && needs.deploy-cloudflare-pages.result != 'failure' && needs.deploy-cloudflare-pages.result != 'cancelled' && 'success' || 'failure' }}

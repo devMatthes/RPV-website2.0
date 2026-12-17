@@ -5,15 +5,21 @@ const api = import.meta.env.PUBLIC_SERVICE_API_URL ?? '';
 <div data-reviews-trigger aria-hidden="true"></div>
 <section class="testimonials" data-google-reviews data-api={api} aria-labelledby="testimonials-title" hidden>
   <h2 class="container" id="testimonials-title">Zaufali nam klienci</h2>
-  <div class="summary container">
-    <p data-review-summary></p>
-    <a href={googleReviewListing.url} data-review-listing target="_blank" rel="noopener noreferrer">Zobacz opinie w <span class="google-attribution" translate="no">Google Maps</span><span class="sr-only"> (otwiera nową kartę)</span></a>
+  <div class="reviews-live" data-reviews-live hidden>
+    <div class="summary container">
+      <p data-review-summary></p>
+      <a href={googleReviewListing.url} data-review-listing target="_blank" rel="noopener noreferrer">Zobacz opinie w <span class="google-attribution" translate="no">Google Maps</span><span class="sr-only"> (otwiera nową kartę)</span></a>
+    </div>
+    <p class="subtitle container">Opinie klientów RPV. Kolejność według trafności w Google Maps.</p>
+    <div class="carousel container" tabindex="0" role="region" aria-label="Opinie klientów — przewiń, aby zobaczyć kolejne">
+      <div class="track" data-review-cards></div>
+    </div>
+    <p class="policy container"><a href="https://support.google.com/contributionpolicy/answer/7400114" target="_blank" rel="noopener noreferrer">Jak Google weryfikuje opinie</a> · <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer">Warunki Google Maps</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Prywatność Google</a></p>
   </div>
-  <p class="subtitle container">Opinie klientów RPV. Kolejność według trafności w Google Maps.</p>
-  <div class="carousel container" tabindex="0" role="region" aria-label="Opinie klientów — przewiń, aby zobaczyć kolejne">
-    <div class="track" data-review-cards></div>
+  <div class="reviews-fallback container" data-reviews-fallback hidden>
+    <p>Sprawdź zweryfikowane opinie klientów RPV bezpośrednio w naszej wizytówce Google.</p>
+    <a class="button button--outline" href={googleReviewListing.url} target="_blank" rel="noopener noreferrer">Zobacz opinie w Google<span class="sr-only"> (otwiera nową kartę)</span></a>
   </div>
-  <p class="policy container"><a href="https://support.google.com/contributionpolicy/answer/7400114" target="_blank" rel="noopener noreferrer">Jak Google weryfikuje opinie</a> · <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer">Warunki Google Maps</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Prywatność Google</a></p>
   <template data-review-template>
     <figure class="review">
       <p class="stars" data-review-stars></p>
@@ -32,8 +38,11 @@ const api = import.meta.env.PUBLIC_SERVICE_API_URL ?? '';
 <style>
   [data-reviews-trigger] { height: 1px; margin-bottom: -1px; visibility: hidden; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .testimonials[hidden] { display: none; }
+  .testimonials[hidden], .reviews-live[hidden], .reviews-fallback[hidden] { display: none; }
   .testimonials { padding-block: 32px 64px; display: flex; flex-direction: column; align-items: center; gap: 24px; --review-width: 312px; }
+  .reviews-live { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .reviews-fallback { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; padding: 32px 24px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-card); max-width: 700px; }
+  .reviews-fallback p { color: var(--color-muted); font-size: 16px; line-height: 24px; }
   h2 { font: 700 32px/37px var(--font-body); letter-spacing: -.7px; text-align: center; }
   .summary { display: flex; gap: 12px 24px; justify-content: center; flex-wrap: wrap; text-align: center; }
   .summary p { font-weight: 600; }

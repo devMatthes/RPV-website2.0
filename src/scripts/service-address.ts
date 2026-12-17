@@ -10,7 +10,7 @@ export function attachAddress(form: HTMLFormElement, api: string) {
   let predictions: Prediction[] = []; let active = -1; let version = 0; let selection: Partial<ServiceAddress> = { source: 'manual' };
   const close = () => { list.hidden = true; attribution.hidden = true; search.setAttribute('aria-expanded','false'); search.removeAttribute('aria-activedescendant'); active = -1; };
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
-  const request = async (path: string, body: unknown, signal: AbortSignal) => { const res = await fetch(`${api}${path}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal }); if(!res.ok) throw new Error('Adres niedostępny'); return res.json(); };
+  const request = async (path: string, body: unknown, signal: AbortSignal) => { const res = await fetch(`${api}${path}`, { method:'POST', credentials:'omit', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal }); if(!res.ok) throw new Error('Adres niedostępny'); return res.json(); };
   const choose = async (prediction: Prediction) => {
     loadingDetails=true; clearTimeout(timer); controller?.abort(); const generation = ++version; controller = new AbortController(); close(); status.textContent = 'Uzupełniamy adres…';
     try { const result = await request('/api/address/details', { id:prediction.id, token }, controller.signal); if(generation !== version) return;
@@ -42,6 +42,6 @@ export function attachAddress(form: HTMLFormElement, api: string) {
   });
   search.addEventListener('blur',close);
   for(const name of ['street','building','postcode','city','commune','county','province']) field(name).addEventListener('input',()=>{ selection={source:'manual'}; });
-  if(api) void fetch(`${api}/api/config`).then(res=>res.ok?res.json():null).then(config=>{ container.hidden=!config?.googlePlaces; }).catch(()=>{});
+  if(api) void fetch(`${api}/api/config`, { credentials: 'omit' }).then(res=>res.ok?res.json():null).then(config=>{ container.hidden=!config?.googlePlaces; }).catch(()=>{});
   return { isBusy:()=>loadingDetails, getSelection:()=>selection, reset:()=>{ selection={source:'manual'}; search.value='';last='';token=crypto.randomUUID();close(); } };
 }

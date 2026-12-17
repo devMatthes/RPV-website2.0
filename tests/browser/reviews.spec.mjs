@@ -3,7 +3,7 @@ const fixture={name:'RPV Sp. z o.o.',placeId:'synthetic-place',rating:4.7,count:
 test('real ratings and attribution appear only after a successful lazy fetch',async({page})=>{
  let calls=0;await page.route('**/api/reviews',route=>{calls++;return route.fulfill({json:fixture});});
  await page.goto('/');const section=page.locator('[data-google-reviews]');await expect(section).toBeHidden();expect(calls).toBe(0);
- await page.locator('[data-reviews-trigger]').scrollIntoViewIfNeeded();await expect(section).toBeVisible();expect(calls).toBe(1);
+ await page.locator('[data-reviews-trigger]').scrollIntoViewIfNeeded();await expect(section).toBeVisible();await expect(section.locator('[data-reviews-live]')).toBeVisible();await expect(section.locator('[data-reviews-fallback]')).toBeHidden();expect(calls).toBe(1);
  await expect(section.locator('figure')).toHaveCount(1);await expect(section.locator('[data-review-stars]')).toHaveText('★★★☆☆');
  await expect(section.locator('[data-review-summary]')).toHaveText('4,7/5 · Liczba opinii: 27');
  await expect(section.locator('blockquote')).toHaveText(fixture.reviews[0].text);await expect(section.locator('blockquote img')).toHaveCount(0);
@@ -11,7 +11,16 @@ test('real ratings and attribution appear only after a successful lazy fetch',as
  await expect(section.locator('[data-review-avatar]')).not.toHaveAttribute('src',/./);
  await page.locator('h1').scrollIntoViewIfNeeded();await page.locator('[data-reviews-trigger]').scrollIntoViewIfNeeded();expect(calls).toBe(1);
 });
-for(const [name,status,data] of [['provider failure',503,{message:'unavailable'}],['quota exhausted',429,{}],['empty reviews',200,{...fixture,reviews:[]}],['invalid reviews',200,{...fixture,reviews:[{...fixture.reviews[0],rating:9}]}]]) {
+for(const [name,status,data] of [['provider failure',503,{message:'unavailable'}],['quota exhausted',429,{}]]) {
+ test(`fallback CTA appears on: ${name}`,async({page})=>{
+  let calls=0;await page.route('**/api/reviews',route=>{calls++;return route.fulfill({status,json:data});});await page.goto('/');await page.locator('[data-reviews-trigger]').scrollIntoViewIfNeeded();
+  await expect.poll(()=>calls).toBe(1);const section=page.locator('[data-google-reviews]');await expect(section).toBeVisible();
+  await expect(section.locator('[data-reviews-live]')).toBeHidden();await expect(section.locator('[data-reviews-fallback]')).toBeVisible();
+  await expect(section.locator('[data-reviews-fallback] a')).toHaveAttribute('href',/^https:\/\/share\.google\//);
+  await expect(section.locator('figure')).toHaveCount(0);await expect(page.getByText('Programista Senior',{exact:true})).toHaveCount(0);
+ });
+}
+for(const [name,status,data] of [['empty reviews',200,{...fixture,reviews:[]}],['invalid reviews',200,{...fixture,reviews:[{...fixture.reviews[0],rating:9}]}]]) {
  test(`section stays fully hidden: ${name}`,async({page})=>{
   let calls=0;await page.route('**/api/reviews',route=>{calls++;return route.fulfill({status,json:data});});await page.goto('/');await page.locator('[data-reviews-trigger]').scrollIntoViewIfNeeded();
   await expect.poll(()=>calls).toBe(1);await expect(page.locator('[data-google-reviews]')).toBeHidden();await expect(page.locator('[data-google-reviews]')).toHaveCSS('display','none');

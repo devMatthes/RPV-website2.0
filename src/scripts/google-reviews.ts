@@ -3,11 +3,21 @@ import { googleUrl, type GoogleReviews } from '../lib/google-reviews';
 const section = document.querySelector<HTMLElement>('[data-google-reviews]');
 const trigger = document.querySelector<HTMLElement>('[data-reviews-trigger]');
 if (section && trigger && section.dataset.api) {
+  const live = section.querySelector<HTMLElement>('[data-reviews-live]')!;
+  const fallback = section.querySelector<HTMLElement>('[data-reviews-fallback]')!;
+  const showFallback = () => {
+    live.hidden = true;
+    fallback.hidden = false;
+    section.hidden = false;
+  };
   const load = async () => {
     try {
       const endpoint = new URL(`${section.dataset.api!.replace(/\/$/, '')}/api/reviews`, location.origin);
       const response = await fetch(endpoint, { credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(10000) });
-      if (!response.ok) return;
+      if (!response.ok) {
+        showFallback();
+        return;
+      }
       const data: GoogleReviews = await response.json();
       if (!Array.isArray(data.reviews) || !data.reviews.length) return;
       const template = section.querySelector<HTMLTemplateElement>('[data-review-template]')!;
@@ -43,8 +53,10 @@ if (section && trigger && section.dataset.api) {
       if (typeof data.rating === 'number' && Number.isFinite(data.rating) && data.rating >= 0 && data.rating <= 5 && Number.isSafeInteger(data.count) && data.count > 0) {
         summary.textContent = `${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(data.rating)}/5 · Liczba opinii: ${new Intl.NumberFormat('pl-PL').format(data.count)}`;
       }
+      fallback.hidden = true;
+      live.hidden = false;
       section.hidden = false;
-    } catch { /* Hidden on timeout, missing configuration, quota exhaustion or provider failure. No retries. */ }
+    } catch { showFallback(); }
   };
   // Observe a separate marker: a hidden section has no intersection rectangle.
   if ('IntersectionObserver' in window) {

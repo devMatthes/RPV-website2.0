@@ -19,7 +19,7 @@ export async function publicReviews(request: Request, env: WorkerEnv, cors: Reco
   await consumeWindow(env.DB, owner, 'reviews-day', 20, 86400000, now);
   async function google(path: string, mask: string, body?: object) {
     // Separate reviews ceiling plus the existing shared Google budget. Reserve before I/O.
-    await consumeGoogle(env.DB, limit(env.GOOGLE_REVIEWS_DAILY_LIMIT, 30), limit(env.GOOGLE_REVIEWS_MONTHLY_LIMIT, 500), now, 'reviews');
+    await consumeGoogle(env.DB, limit(env.GOOGLE_REVIEWS_DAILY_LIMIT, 45), limit(env.GOOGLE_REVIEWS_MONTHLY_LIMIT, 900), now, 'reviews');
     await consumeGoogle(env.DB, limit(env.GOOGLE_DAILY_LIMIT, 100), limit(env.GOOGLE_MONTHLY_LIMIT, 1000), now);
     let diagnostics: Record<string, string> | undefined;
     try {

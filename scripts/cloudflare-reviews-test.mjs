@@ -55,7 +55,7 @@ try {
  execFileSync(process.execPath,['node_modules/wrangler/bin/wrangler.js','deploy','--config','cloudflare/wrangler.jsonc','--env','production','--dry-run','--outdir',bundle],{env:{...process.env,CI:'true'}});
  let runtimeCalls=0;
  runtime=new Miniflare(convertV4MiniflareOptions({resourcePersistencePath:join(state,'v3'),workers:[{name:'rpv-api-local',modules:true,modulesRoot:bundle,scriptPath:join(bundle,'index.js'),compatibilityDate:'2026-10-11',compatibilityFlags:['nodejs_compat'],
-  bindings:{APP_SECRET:env.APP_SECRET,GOOGLE_PLACES_API_KEY:env.GOOGLE_PLACES_API_KEY,PUBLIC_ORIGINS:'http://127.0.0.1:4321',GOOGLE_REVIEWS_ENABLED:'true',GOOGLE_REVIEWS_PLACE_ID:'',GOOGLE_REVIEWS_DAILY_LIMIT:'30',GOOGLE_REVIEWS_MONTHLY_LIMIT:'500',GOOGLE_DAILY_LIMIT:'100',GOOGLE_MONTHLY_LIMIT:'1000'},
+  bindings:{APP_SECRET:env.APP_SECRET,GOOGLE_PLACES_API_KEY:env.GOOGLE_PLACES_API_KEY,PUBLIC_ORIGINS:'http://127.0.0.1:4321',GOOGLE_REVIEWS_ENABLED:'true',GOOGLE_REVIEWS_PLACE_ID:'',GOOGLE_REVIEWS_DAILY_LIMIT:'45',GOOGLE_REVIEWS_MONTHLY_LIMIT:'900',GOOGLE_DAILY_LIMIT:'100',GOOGLE_MONTHLY_LIMIT:'1000'},
   d1Databases:{DB:'00000000-0000-0000-0000-000000000001'},outboundService:async request=>{runtimeCalls++;assert.equal(new URL(request.url).hostname,'places.googleapis.com');return Response.json(fixture);},
  }]}));
  const compiled=await runtime.dispatchFetch('https://api.test/api/reviews',{headers:{origin:'http://127.0.0.1:4321','CF-Connecting-IP':'192.0.2.250'}});
